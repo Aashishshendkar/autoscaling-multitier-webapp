@@ -1,4 +1,4 @@
-# 📈 Auto-Scaling Multi-Tier Web Application — ALB + RDS + ElastiCache
+# Auto-Scaling Multi-Tier Web Application — ALB + RDS + ElastiCache
 
 A production-style, self-scaling web architecture that grows and shrinks capacity
 automatically based on real traffic, backed by a highly available database and a shared
@@ -6,14 +6,14 @@ session cache — so no single server failure or traffic spike takes the app dow
 
 ---
 
-## 🧩 The Problem
+## The Problem
 
 An e-commerce app runs on a fixed number of servers. During sale events, traffic spikes hard
 and the app slows to a crawl or crashes — while during quiet hours, those same fixed servers
 sit mostly idle, wasting money. On top of that, user sessions were tied to whichever server
 handled the first request, so if that server went down, the user got logged out.
 
-## ✅ The Solution
+## The Solution
 
 An Auto Scaling Group behind an Application Load Balancer that adds or removes instances
 based on live CPU load, a Multi-AZ RDS database for a highly available data layer, and a
@@ -21,12 +21,12 @@ shared Redis cache so session data survives regardless of which instance serves 
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 | Layer | Component | Role |
 |---|---|---|
 | Entry point | **Application Load Balancer** | Distributes incoming HTTP traffic across all healthy instances |
-| Compute | **Auto Scaling Group + Launch Template** | Runs 2–6 EC2 instances, scaling based on a CPU target-tracking policy |
+| Compute | **Auto Scaling Group + Launch Template** | Runs 1–4 EC2 instances, scaling based on a CPU target-tracking policy |
 | Shared state | **ElastiCache (Redis)** | Stores session data outside individual instances, so any instance can serve any user |
 | Data | **Amazon RDS (Multi-AZ)** | Primary database with automatic failover to a standby in a second Availability Zone |
 | Network | **Custom VPC** | Public subnets for the ALB, private subnets for app servers, RDS, and Redis |
@@ -46,7 +46,7 @@ CPU rises across ASG → CloudWatch metric crosses target → Target Tracking Po
 
 ---
 
-## ⚙️ What's in `terraform/`
+## What's in `terraform/`
 
 - **`main.tf`** — full infrastructure: VPC (public + private subnets across 2 AZs), Internet
   Gateway, NAT Gateway, security groups (ALB / App / RDS / Redis, each scoped to only the
@@ -57,7 +57,7 @@ CPU rises across ASG → CloudWatch metric crosses target → Target Tracking Po
   target, DB engine/class, Redis node type) with sensible defaults.
 - **`outputs.tf`** — ALB DNS name, ASG name, RDS endpoint, Redis endpoint, VPC ID.
 
-## 🖥️ What's in `scripts/user-data.sh`
+## What's in `scripts/user-data.sh`
 
 The bootstrap script every new instance runs on launch: installs and starts Nginx, creates a
 `/health` endpoint for the ALB's health checks, and serves a simple index page showing the
@@ -66,7 +66,7 @@ across different instances.
 
 ---
 
-## 🔐 Security Design
+## Security Design
 
 - Each security group only accepts traffic from the specific layer above it: ALB accepts
   public HTTP, App servers only accept traffic from the ALB's security group, and RDS/Redis
@@ -77,16 +77,16 @@ across different instances.
 - The database password is passed in as a sensitive Terraform variable (via `terraform.tfvars`
   or an environment variable) — it is never hardcoded in version-controlled files.
 
-## 📊 Why Target Tracking Scaling (not simple/step scaling)
+## Why Target Tracking Scaling (not simple/step scaling)
 
-A target-tracking policy tells the Auto Scaling Group to simply "keep average CPU near 60%"
+A target-tracking policy tells the Auto Scaling Group to simply "keep average CPU near 70%"
 and lets AWS work out how many instances that requires, scaling both up and down smoothly.
 This avoids manually tuning scale-up/scale-down thresholds and cooldowns by hand, which is
 what simple or step scaling policies would require.
 
 ---
 
-## 📸 Proof / Screenshots
+## Proof / Screenshots
 
 **Auto Scaling Group — instances running**
 ![ASG Instances Running](screenshots/asg-instances-running.png)
@@ -116,7 +116,7 @@ ASG was actively scaling.
 
 ---
 
-## 🗂️ Repo Structure
+## Repo Structure
 ```
 project-6-autoscaling-multitier-webapp/
 ├── README.md
@@ -135,11 +135,11 @@ project-6-autoscaling-multitier-webapp/
     └── load-test-response.png
 ```
 
-## 🛠️ Tech Stack
+## Tech Stack
 `Amazon EC2` · `Auto Scaling Group` · `Application Load Balancer` · `Amazon RDS (Multi-AZ)` ·
 `Amazon ElastiCache (Redis)` · `Amazon VPC` · `CloudWatch` · `Terraform`
 
-## 💡 What This Demonstrates
+## What This Demonstrates
 - Designing a real multi-tier architecture (web / cache / data) instead of a single flat layer
 - Using target-tracking auto scaling to handle unpredictable traffic without manual intervention
 - Making sessions stateless at the instance level via an external cache, a core pattern for
@@ -149,7 +149,7 @@ project-6-autoscaling-multitier-webapp/
 - Applying layered security groups so each tier is only reachable from the tier directly in
   front of it
 
-## 🚀 How to Deploy
+## How to Deploy
 ```bash
 cd terraform
 terraform init
