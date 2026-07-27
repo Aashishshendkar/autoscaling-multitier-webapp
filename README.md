@@ -36,7 +36,6 @@ shared Redis cache so session data survives regardless of which instance serves 
 ```
 User → ALB → Target Group → (any) App Instance → Redis (session) / RDS (data)
 ```
-
 **Scaling flow:**
 ```
 CPU rises across ASG → CloudWatch metric crosses target → Target Tracking Policy
