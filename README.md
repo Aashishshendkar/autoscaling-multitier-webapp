@@ -148,7 +148,7 @@ project-6-autoscaling-multitier-webapp/
 - Applying layered security groups so each tier is only reachable from the tier directly in
   front of it
 
-## How to Deploy
+## How to Deploy / commands
 ```bash
 cd terraform
 terraform init
